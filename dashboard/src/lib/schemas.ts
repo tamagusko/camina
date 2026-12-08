@@ -62,14 +62,15 @@ const MAX_WINDOW_S = 3600; // windows are 900 s; partials may be shorter, never 
 const MAX_FUTURE_MS = 24 * 60 * 60 * 1000; // clock sanity: reject far-future windows
 
 // Class-keyed records: unknown class keys are rejected; a subset of the nine
-// classes is allowed (edge and fixtures omit zero-count classes).
-const classCountsSchema = z.record(
+// classes is allowed (edge and fixtures omit zero-count classes). zod 4
+// requires every enum key in z.record, so these use z.partialRecord.
+const classCountsSchema = z.partialRecord(
   classSchema,
   z.number().int().min(0).max(MAX_COUNT)
 );
-const classSpeedsSchema = z.record(classSchema, z.number().nonnegative());
+const classSpeedsSchema = z.partialRecord(classSchema, z.number().nonnegative());
 // Per class: timed road users per speed bin (src/lib/privacy.ts SPEED_BIN_EDGES).
-const classSpeedHistSchema = z.record(
+const classSpeedHistSchema = z.partialRecord(
   classSchema,
   z.array(z.number().int().min(0).max(MAX_COUNT)).length(SPEED_BINS)
 );
